@@ -2,6 +2,7 @@ import { initMap, setBaseLayer, initMapControls } from './map.js';
 import { initUI } from './ui.js';
 import { initSearch } from './search.js';
 import { initRoute } from './route.js';
+import { initMapInspect } from './inspect.js';
 
 async function main() {
     initUI();
@@ -11,6 +12,7 @@ async function main() {
     initMapControls(map);
     initRoute(map);
     initSearch(map);
+    initMapInspect(map);
 
     document.querySelectorAll('.layer-card').forEach((card) => {
         card.addEventListener('click', () => {
