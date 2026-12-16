@@ -1,0 +1,9 @@
+{
+    "name": "my-maps",
+    "version": "3.0.0",
+    "private": true,
+    "scripts": {
+        "build:config": "python3 scripts/build_config.py",
+        "dev": "go run dev/server.go"
+    }
+}

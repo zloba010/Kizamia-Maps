@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карты</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- MapLibre GL CSS (для векторных тайлов OpenFreeMap) -->
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+
+    <!-- Leaflet Routing Machine CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <div id="map"></div>
+
+    <aside class="panel">
+        <div class="panel-section">
+            <h3>Поиск адреса</h3>
+            <input id="search-input" type="text" placeholder="Например: Москва, Красная площадь">
+            <div id="search-results" class="info"></div>
+        </div>
+
+        <div class="panel-section">
+            <h3>Маршрут</h3>
+            <div id="route-control"></div>
+            <div id="route-info" class="info"></div>
+        </div>
+
+        <div class="panel-section">
+            <h3>Слои карты</h3>
+            <div class="layers">
+                <button data-layer="openfreemap" class="active">OpenFreeMap</button>
+                <button data-layer="osm">OSM (растр)</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- MapLibre GL JS + плагин для Leaflet -->
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
+
+    <!-- Leaflet Control Geocoder (Nominatim) -->
+    <script src="https://unpkg.com/leaflet-control-geocoder@3.1.0/dist/Control.Geocoder.js"></script>
+
+    <!-- Leaflet Routing Machine (OSRM) -->
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+    <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
