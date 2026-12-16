@@ -24,7 +24,8 @@ function normalizePhotonFeature(f, query) {
 }
 
 export async function photonSearch(query, limit = 6, signal) {
-    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=${limit}&lang=ru`;
+    // Без lang=ru — Photon определяет язык по заголовку Accept-Language
+    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=${limit}`;
     const res = await fetch(url, { signal });
     if (!res.ok) throw new Error(`Photon HTTP ${res.status}`);
     const data = await res.json();
@@ -99,9 +100,9 @@ export function zoomForPlace(place) {
 }
 
 export async function reverseGeocode(lon, lat, signal) {
-    // 1. Photon reverse
+    // 1. Photon reverse — тоже без lang=ru
     try {
-        const url = `https://photon.komoot.io/reverse?lon=${lon}&lat=${lat}&limit=1&lang=ru`;
+        const url = `https://photon.komoot.io/reverse?lon=${lon}&lat=${lat}&limit=1`;
         const res = await fetch(url, { signal });
         if (res.ok) {
             const data = await res.json();
@@ -127,7 +128,7 @@ export async function reverseGeocode(lon, lat, signal) {
         console.warn('Photon reverse error:', e);
     }
 
-    // 2. Nominatim reverse
+    // 2. Nominatim reverse (резерв)
     try {
         const url =
             `https://nominatim.openstreetmap.org/reverse?format=jsonv2` +
