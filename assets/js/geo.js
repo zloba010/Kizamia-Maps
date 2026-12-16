@@ -97,3 +97,63 @@ export function zoomForPlace(place) {
 
     return 12;
 }
+
+export async function reverseGeocode(lon, lat, signal) {
+    // 1. Photon reverse
+    try {
+        const url = `https://photon.komoot.io/reverse?lon=${lon}&lat=${lat}&limit=1&lang=ru`;
+        const res = await fetch(url, { signal });
+        if (res.ok) {
+            const data = await res.json();
+            const f = data.features && data.features[0];
+            if (f) {
+                const p = f.properties || {};
+                const titleParts = [];
+                if (p.name) titleParts.push(p.name);
+                if (p.street && p.street !== p.name) titleParts.push(p.street);
+                if (p.housenumber) titleParts.push(p.housenumber);
+                const title = titleParts.join(' ').trim() || p.street || p.city || 'Место';
+                const subParts = [p.city, p.state, p.country].filter(Boolean);
+                const subtitle = [...new Set(subParts)].join(', ');
+                return {
+                    title,
+                    subtitle,
+                    full: [title, subtitle].filter(Boolean).join(', ')
+                };
+            }
+        }
+    } catch (e) {
+        if (e && e.name === 'AbortError') throw e;
+        console.warn('Photon reverse error:', e);
+    }
+
+    // 2. Nominatim reverse
+    try {
+        const url =
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2` +
+            `&lat=${lat}&lon=${lon}&accept-language=ru&zoom=18`;
+        const res = await fetch(url, {
+            headers: { Accept: 'application/json' },
+            signal
+        });
+        if (res.ok) {
+            const data = await res.json();
+            if (data && data.display_name) {
+                const parts = data.display_name
+                    .split(',')
+                    .map((s) => s.trim())
+                    .filter(Boolean);
+                return {
+                    title: parts[0] || 'Место',
+                    subtitle: parts.slice(1, 4).join(', '),
+                    full: data.display_name
+                };
+            }
+        }
+    } catch (e) {
+        if (e && e.name === 'AbortError') throw e;
+        console.warn('Nominatim reverse error:', e);
+    }
+
+    return null;
+}
