@@ -1,11 +1,39 @@
-import { initMap } from './map.js';
+import { initMap, setBaseLayer, initMapControls } from './map.js';
+import { initUI } from './ui.js';
 import { initSearch } from './search.js';
 import { initRoute } from './route.js';
 
-function main() {
-    const map = initMap();
-    initSearch(map);
+async function main() {
+    initUI();
+
+    const map = await initMap();
+
+    initMapControls(map);
     initRoute(map);
+    initSearch(map);
+
+    document.querySelectorAll('.layer-card').forEach((card) => {
+        card.addEventListener('click', () => {
+            const mode = card.dataset.layer;
+
+            document.querySelectorAll('.layer-card').forEach((c) => {
+                c.classList.toggle('active', c === card);
+            });
+
+            setBaseLayer(map, mode);
+        });
+    });
 }
 
-main();
+main().catch((err) => {
+    console.error(err);
+
+    const loader = document.getElementById('map-loader');
+    if (loader) {
+        loader.innerHTML =
+            `<div style="color:#fb7185;padding:20px;text-align:center;max-width:340px">` +
+            `Не удалось загрузить карту.<br>` +
+            `<span style="color:#8b9bb4;font-size:12px">${String(err && err.message ? err.message : err)}</span>` +
+            `</div>`;
+    }
+});
