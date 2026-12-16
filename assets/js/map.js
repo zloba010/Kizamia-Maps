@@ -272,6 +272,23 @@ export async function initMap() {
         });
     }
 
+    // Сохраняем исходные значения видимости и прозрачности
+    const originalVisibility = new Map();
+    const originalFillOpacity = new Map();
+
+    map.getStyle().layers.forEach((layer) => {
+        const vis = (layer.layout && layer.layout.visibility) || 'visible';
+        originalVisibility.set(layer.id, vis);
+
+        if (layer.type === 'fill') {
+            const op = map.getPaintProperty(layer.id, 'fill-opacity');
+            originalFillOpacity.set(layer.id, op !== undefined ? op : null);
+        }
+    });
+
+    map.__originalVisibility = originalVisibility;
+    map.__originalFillOpacity = originalFillOpacity;
+
     setBaseLayer(map, 'vector');
 
     const coordsEl = document.getElementById('coords');
@@ -295,40 +312,67 @@ export function setBaseLayer(map, mode) {
     const style = map.getStyle();
     if (!style || !style.layers) return;
 
+    const origVis = map.__originalVisibility || new Map();
+    const origOpacity = map.__originalFillOpacity || new Map();
+
     style.layers.forEach((layer) => {
         const id = layer.id;
         const meta = layer.metadata || {};
-
         if (meta.overlay) return;
 
-        let show = false;
+        const sourceLayer = layer['source-layer'] || '';
+        const isRaster = id.startsWith('raster-');
+        const isBuilding = sourceLayer === 'building' || id.includes('building');
+        const isExtrusion = layer.type === 'fill-extrusion';
+        const isSymbol = layer.type === 'symbol';
+        const orig = origVis.get(id) ?? 'visible';
 
-        if (id.startsWith('raster-')) {
-            show =
-                (mode === 'osm' && id === 'raster-osm') ||
-                (mode === 'satellite' && id === 'raster-satellite') ||
-                (mode === 'terrain' && id === 'raster-terrain');
-        } else {
-            if (mode === 'vector') {
-                show = true;
-            } else if (mode === 'satellite') {
-                const lowerId = id.toLowerCase();
-                const isSymbol = layer.type === 'symbol';
-                const hasText = isSymbol && layer.layout && layer.layout['text-field'];
-                const placeLike =
-                    /place|label|state|country|city|town|village|hamlet|suburb|quarter|road|street|waterway/.test(lowerId);
-                const noisy =
-                    /poi|house|building|housenumber|airport|aerodrome|railway|station|shop|amenity/.test(lowerId);
-                show = Boolean(hasText && placeLike && !noisy);
+        let visible = false;
+        let fillOpacity;
+
+        if (mode === 'vector') {
+            visible = !isRaster && orig !== 'none';
+            if (isBuilding && layer.type === 'fill' && origOpacity.has(id)) {
+                fillOpacity = origOpacity.get(id);
+            }
+        } else if (mode === 'osm') {
+            visible = id === 'raster-osm';
+        } else if (mode === 'satellite') {
+            if (id === 'raster-satellite') {
+                visible = true;
+            } else if (isRaster) {
+                visible = false;
+            } else if (isBuilding && !isExtrusion) {
+                visible = orig !== 'none';
+                fillOpacity = 0.3;
+            } else if (isSymbol) {
+                visible = orig !== 'none';
             } else {
-                show = false;
+                visible = false;
+            }
+        } else if (mode === 'terrain') {
+            if (id === 'raster-terrain') {
+                visible = true;
+            } else if (isRaster) {
+                visible = false;
+            } else if (isBuilding && !isExtrusion) {
+                visible = orig !== 'none';
+                fillOpacity = 0.25;
+            } else if (isSymbol) {
+                visible = orig !== 'none';
+            } else {
+                visible = false;
             }
         }
 
         try {
-            map.setLayoutProperty(id, 'visibility', show ? 'visible' : 'none');
+            map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+
+            if (layer.type === 'fill' && fillOpacity !== undefined) {
+                map.setPaintProperty(id, 'fill-opacity', fillOpacity);
+            }
         } catch (e) {
-            // ignore unsupported layer visibility
+            // ignore unsupported layer properties
         }
     });
 }
