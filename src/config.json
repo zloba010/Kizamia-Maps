@@ -1,5 +1,6 @@
 {
     "defaultCenter": [37.618423, 55.751244],
     "defaultZoom": 4.5,
-    "styleUrl": "https://tiles.openfreemap.org/styles/positron"
+    "styleUrl": "https://tiles.openfreemap.org/styles/positron",
+    "fiasDataUrl": "assets/data/fias_houses.geojson"
 }
