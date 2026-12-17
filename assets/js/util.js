@@ -37,3 +37,13 @@ export function formatDistance(meters) {
     if (km < 1) return `${Math.round(meters)} м`;
     return `${km.toFixed(1).replace('.', ',')} км`;
 }
+
+export function haversine(a, b) {
+    const R = 6371000;
+    const dLat = (b[1] - a[1]) * Math.PI / 180;
+    const dLon = (b[0] - a[0]) * Math.PI / 180;
+    const lat1 = a[1] * Math.PI / 180;
+    const lat2 = b[1] * Math.PI / 180;
+    const x = dLon * Math.cos((lat1 + lat2) / 2);
+    return Math.sqrt(x * x + dLat * dLat) * R;
+}
