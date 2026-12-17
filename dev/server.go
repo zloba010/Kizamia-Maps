@@ -8,7 +8,6 @@ import (
 func main() {
 	fs := http.FileServer(http.Dir("."))
 	http.Handle("/", noCache(fs))
-
 	addr := ":8080"
 	log.Printf("Dev server: http://localhost%s", addr)
 	log.Fatal(http.ListenAndServe(addr, nil))
