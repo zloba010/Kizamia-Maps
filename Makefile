@@ -8,7 +8,7 @@ build-config:
 
 deploy: build-config
 	git add -A
-	git commit -m "deploy: $(date '+%Y-%m-%d %H:%M:%S')" || echo "Нечего коммитить"
+	git commit -m "deploy: $(shell date '+%Y-%m-%d %H:%M:%S')" || echo "Нечего коммитить"
 	git push origin main
 
 docker:
