@@ -1,4 +1,3 @@
-let activeTab = 'search';
 let toastTimer = null;
 
 export function initUI() {
@@ -17,16 +16,12 @@ export function initUI() {
 }
 
 export function activateTab(name) {
-    activeTab = name;
-
     document.querySelectorAll('.dock-btn[data-tab]').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === name);
     });
-
-    document.querySelectorAll('.tab-content').forEach((content) => {
-        content.classList.toggle('active', content.dataset.tabContent === name);
+    document.querySelectorAll('.tab-content').forEach((c) => {
+        c.classList.toggle('active', c.dataset.tabContent === name);
     });
-
     const panel = document.getElementById('panel');
     if (panel && panel.classList.contains('collapsed')) {
         panel.classList.remove('collapsed');
@@ -36,7 +31,6 @@ export function activateTab(name) {
 export function showToast(message, ms = 2600) {
     const el = document.getElementById('toast');
     if (!el) return;
-
     el.textContent = message;
     el.classList.add('show');
     clearTimeout(toastTimer);
