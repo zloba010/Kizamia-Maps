@@ -3,6 +3,10 @@ import { initUI } from './ui.js';
 import { initSearch } from './search.js';
 import { initRoute } from './route.js';
 import { initMapInspect } from './inspect.js';
+import { initPOI } from './poi.js';
+import { initPanorama } from './panorama.js';
+import { initRuler } from './ruler.js';
+import { initWeather } from './weather.js';
 
 async function main() {
     initUI();
@@ -13,15 +17,17 @@ async function main() {
     initRoute(map);
     initSearch(map);
     initMapInspect(map);
+    initPOI(map);
+    initPanorama(map);
+    initRuler(map);
+    initWeather(map);
 
     document.querySelectorAll('.layer-card').forEach((card) => {
         card.addEventListener('click', () => {
             const mode = card.dataset.layer;
-
             document.querySelectorAll('.layer-card').forEach((c) => {
                 c.classList.toggle('active', c === card);
             });
-
             setBaseLayer(map, mode);
         });
     });
@@ -29,7 +35,6 @@ async function main() {
 
 main().catch((err) => {
     console.error(err);
-
     const loader = document.getElementById('map-loader');
     if (loader) {
         loader.innerHTML =
@@ -39,3 +44,12 @@ main().catch((err) => {
             `</div>`;
     }
 });
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((e) => {
+            console.warn('SW register failed:', e);
+        });
+    });
+}
