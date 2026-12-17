@@ -12,24 +12,15 @@ export function initSearch(map) {
     let searchPopup = null;
     let abortController = null;
 
-    function clearResults() {
-        resultsEl.innerHTML = '';
-    }
+    function clearResults() { resultsEl.innerHTML = ''; }
 
     function clearMarker() {
-        if (searchPopup) {
-            searchPopup.remove();
-            searchPopup = null;
-        }
-        if (searchMarker) {
-            searchMarker.remove();
-            searchMarker = null;
-        }
+        if (searchPopup) { searchPopup.remove(); searchPopup = null; }
+        if (searchMarker) { searchMarker.remove(); searchMarker = null; }
     }
 
     function renderList(list, container, onPick) {
         container.innerHTML = '';
-
         if (!list.length) {
             const empty = document.createElement('div');
             empty.className = 'item-sub';
@@ -38,7 +29,6 @@ export function initSearch(map) {
             container.appendChild(empty);
             return;
         }
-
         list.forEach((place) => {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -46,20 +36,18 @@ export function initSearch(map) {
             btn.innerHTML =
                 `<span class="item-title">${escapeHtml(place.title)}</span>` +
                 (place.subtitle ? `<span class="item-sub">${escapeHtml(place.subtitle)}</span>` : '');
-
             btn.addEventListener('click', () => onPick(place));
             container.appendChild(btn);
         });
     }
 
-    function showPlace(place, openPopup = true) {
+    function showPlace(place) {
         map.flyTo({
             center: [place.lon, place.lat],
             zoom: zoomForPlace(place),
             duration: 1200,
             essential: true,
-            pitch: 0,
-            bearing: 0
+            pitch: 0, bearing: 0
         });
 
         clearMarker();
@@ -67,12 +55,9 @@ export function initSearch(map) {
         const el = document.createElement('div');
         el.className = 'map-pin search';
         el.innerHTML = '<span class="pin-core"></span>';
-
         searchMarker = new maplibregl.Marker({ element: el, anchor: 'center' })
             .setLngLat([place.lon, place.lat])
             .addTo(map);
-
-        if (!openPopup) return;
 
         const popupEl = document.createElement('div');
         popupEl.className = 'popup-card';
@@ -86,26 +71,15 @@ export function initSearch(map) {
         popupEl.querySelector('[data-action="from"]').addEventListener('click', () => {
             setRouteEndpoint('from', place);
             activateTab('route');
-            if (searchPopup) {
-                searchPopup.remove();
-                searchPopup = null;
-            }
+            if (searchPopup) { searchPopup.remove(); searchPopup = null; }
         });
-
         popupEl.querySelector('[data-action="to"]').addEventListener('click', () => {
             setRouteEndpoint('to', place);
             activateTab('route');
-            if (searchPopup) {
-                searchPopup.remove();
-                searchPopup = null;
-            }
+            if (searchPopup) { searchPopup.remove(); searchPopup = null; }
         });
 
-        searchPopup = new maplibregl.Popup({
-            offset: 18,
-            closeButton: true,
-            maxWidth: '300px'
-        })
+        searchPopup = new maplibregl.Popup({ offset: 18, closeButton: true, maxWidth: '300px' })
             .setLngLat([place.lon, place.lat])
             .setDOMContent(popupEl)
             .addTo(map);
@@ -114,43 +88,32 @@ export function initSearch(map) {
     async function runSearch(query) {
         const q = (query || '').trim();
         if (!q) return;
-
         if (abortController) abortController.abort();
         abortController = new AbortController();
 
         resultsEl.innerHTML = '<div class="item-sub" style="padding:8px 4px">Поиск…</div>';
-
         try {
             const list = await searchPlaces(q, 6, abortController.signal);
-
             renderList(list, resultsEl, (place) => {
                 clearResults();
                 showPlace(place);
             });
-
             if (!list.length) showToast('Адрес не найден');
         } catch (e) {
             if (e && e.name === 'AbortError') return;
             console.warn(e);
-            resultsEl.innerHTML =
-                '<div class="item-sub" style="padding:8px 4px;color:var(--red)">Ошибка поиска</div>';
+            resultsEl.innerHTML = '<div class="item-sub" style="padding:8px 4px;color:var(--red)">Ошибка поиска</div>';
         }
     }
 
     const debouncedSearch = debounce(() => {
         const q = input.value.trim();
-        if (q.length < 2) {
-            clearResults();
-            return;
-        }
+        if (q.length < 2) { clearResults(); return; }
         runSearch(q);
     }, 320);
 
     input.addEventListener('input', () => {
-        if (input.value.trim().length < 2) {
-            clearResults();
-            return;
-        }
+        if (input.value.trim().length < 2) { clearResults(); return; }
         debouncedSearch();
     });
 
